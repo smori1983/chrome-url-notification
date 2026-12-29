@@ -14,3 +14,7 @@ $dark: #212529; // (= $gray-900)
 $font-size-base: 0.9rem;
 
 @import "../../node_modules/bootstrap";
+
+#js_pattern_preview .preview-area {
+    height: 100px;
+}

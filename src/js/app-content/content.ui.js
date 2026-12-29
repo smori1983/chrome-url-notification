@@ -4,28 +4,37 @@ const messageContainerId = 'chrome-url-notification-container-9b7414d403c1287ca9
 
 /**
  * @param {jQuery} $
- * @param {PageInfo} pageInfo
+ * @param {PageInfo} [pageInfo] Required when updating the page margins.
  */
 const main = ($, pageInfo) => {
   const $body = $('body');
 
   const css = cssFactory.init(pageInfo);
 
+  /**
+   * @param {FoundItem} item
+   * @returns {JQuery}
+   */
+  const createMessage = (item) => {
+    return $('<div>')
+      .css(css.forMessage(item))
+      .text(item.message)
+      .on('mouseover', (e) => {
+        $(e.currentTarget).css(css.forMessageMouseOver(item));
+      })
+      .on('mouseout', (e) => {
+        $(e.currentTarget).css(css.forMessageMouseOut(item));
+      });
+  };
+
   return {
+    createMessage: createMessage,
     /**
      * @param {FoundItem} item
      */
     initUI: (item) => {
-      $('<div>')
+      createMessage(item)
         .attr('id', messageContainerId)
-        .css(css.forMessage(item))
-        .text(item.message)
-        .on('mouseover', (e) => {
-          $(e.currentTarget).css(css.forMessageMouseOver(item));
-        })
-        .on('mouseout', (e) => {
-          $(e.currentTarget).css(css.forMessageMouseOut(item));
-        })
         .appendTo($body);
     },
     /**

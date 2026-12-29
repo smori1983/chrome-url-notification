@@ -59,6 +59,9 @@
   "label_pattern_list": {
     "message": "パターン一覧"
   },
+  "label_preview": {
+    "message": "プレビュー"
+  },
   "label_save": {
     "message": "保存"
   },
