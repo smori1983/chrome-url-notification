@@ -59,6 +59,9 @@
   "label_pattern_list": {
     "message": "Pattern list"
   },
+  "label_preview": {
+    "message": "Preview"
+  },
   "label_save": {
     "message": "Save"
   },

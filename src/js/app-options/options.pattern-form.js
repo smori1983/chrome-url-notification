@@ -2,6 +2,7 @@ const Joi = require('joi');
 const Config = require('../notification/config');
 const Storage = require('../notification/storage');
 const i18n = require('../app/i18n');
+const uiFactory = require('../app-content/content.ui');
 const formFactory = require('./options.util.form');
 const modalFactory = require('./options.util.modal');
 
@@ -37,6 +38,7 @@ const bindValues = ($, item) => {
     .colorpicker('setValue', '#' + item.backgroundColor.toUpperCase());
   $('input[name=display_position]').val([item.displayPosition]);
   $('#js_input_status').prop('checked', item.status === 1);
+  updatePreview($);
 };
 
 /**
@@ -62,9 +64,33 @@ const getValues = ($) => {
     url: $('#js_input_url').val().trim(),
     msg: $('#js_input_msg').val().trim(),
     backgroundColor: $('#js_input_background_color').val().trim().replace(/^#/, '').toLowerCase(),
-    displayPosition: $('input[name=display_position]:checked').val().trim(),
+    displayPosition: $('input[name=display_position]:checked').val() || config.defaultDisplayPosition(),
     status: $('#js_input_status').is(':checked') ? 1 : 0,
   };
+};
+
+/**
+ * @param {jQuery} $
+ */
+const updatePreview = ($) => {
+  const item = getValues($);
+  const $preview = $('#js_pattern_preview');
+  const $area = $preview.find('.preview-area').empty();
+  $preview.prop('hidden', !item.msg);
+  if (!item.msg) {
+    return;
+  }
+
+  uiFactory.init($).createMessage({
+    url: item.url,
+    message: item.msg,
+    backgroundColor: /^[0-9a-f]{6}$/.test(item.backgroundColor) ? item.backgroundColor : config.defaultBackgroundColor(),
+    fontColor: config.defaultFontColor(),
+    displayPosition: item.displayPosition,
+    status: item.status,
+  })
+    .css({position: 'absolute', display: 'block', zIndex: 'auto'})
+    .appendTo($area);
 };
 
 /**
@@ -113,6 +139,12 @@ const show = ($, mode, item, callback) => {
   });
 
   bindValues($, item);
+  const refreshPreview = () => {
+    updatePreview($);
+  };
+  $('#js_input_msg, #js_input_background_color').on('input', refreshPreview);
+  $('input[name=display_position]').on('change', refreshPreview);
+  $('#js_colorpicker').on('colorpickerUpdate', refreshPreview);
   modal.show();
 };
 
